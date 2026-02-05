@@ -1,17 +1,15 @@
 #include "tinky.h"
 
-const COMMAND commands[4] = { { "install", install_service },
-                              { "stop", stop_service },
-                              { "start", start_service },
-                              { "delete", delete_service } };
+const COMMAND commands[4] = {{"install", install_service},
+                             {"stop", stop_service},
+                             {"start", start_service},
+                             {"delete", delete_service}};
 
-SERVICE_STATUS service_status = { 0 };
+SERVICE_STATUS service_status = {0};
 SERVICE_STATUS_HANDLE service_status_handle = NULL;
 HANDLE service_stop_event = INVALID_HANDLE_VALUE;
 
-int
-install_service(void)
-{
+int install_service(void) {
     SC_HANDLE hSCManager;
     SC_HANDLE hService;
     TCHAR szPath[MAX_PATH];
@@ -27,19 +25,10 @@ install_service(void)
         return 1;
     }
 
-    hService = CreateService(hSCManager,
-                             SERVICE_NAME,
-                             SERVICE_NAME,
-                             SERVICE_ALL_ACCESS,
-                             SERVICE_WIN32_OWN_PROCESS,
-                             SERVICE_DEMAND_START,
-                             SERVICE_ERROR_NORMAL,
-                             szPath,
-                             NULL,
-                             NULL,
-                             NULL,
-                             NULL,
-                             NULL);
+    hService = CreateService(hSCManager, SERVICE_NAME, SERVICE_NAME,
+                             SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS,
+                             SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL, szPath,
+                             NULL, NULL, NULL, NULL, NULL);
     if (hService == NULL) {
         printf("CreateService failed (%lu)\n", GetLastError());
         CloseServiceHandle(hSCManager);
@@ -53,9 +42,7 @@ install_service(void)
     return 0;
 }
 
-int
-start_service(void)
-{
+int start_service(void) {
     SERVICE_STATUS_PROCESS ssStatus;
     DWORD dwOldCheckPoint;
     DWORD dwStartTickCount;
@@ -78,10 +65,8 @@ start_service(void)
         return 1;
     }
 
-    if (!QueryServiceStatusEx(hService,
-                              SC_STATUS_PROCESS_INFO,
-                              (LPBYTE)&ssStatus,
-                              sizeof(SERVICE_STATUS_PROCESS),
+    if (!QueryServiceStatusEx(hService, SC_STATUS_PROCESS_INFO,
+                              (LPBYTE)&ssStatus, sizeof(SERVICE_STATUS_PROCESS),
                               &dwBytesNeeded)) {
         printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
         goto EXIT_ERROR;
@@ -105,11 +90,9 @@ start_service(void)
 
         Sleep(dwWaitTime);
 
-        if (!QueryServiceStatusEx(hService,
-                                  SC_STATUS_PROCESS_INFO,
-                                  (LPBYTE)&ssStatus,
-                                  sizeof(SERVICE_STATUS_PROCESS),
-                                  &dwBytesNeeded)) {
+        if (!QueryServiceStatusEx(
+                hService, SC_STATUS_PROCESS_INFO, (LPBYTE)&ssStatus,
+                sizeof(SERVICE_STATUS_PROCESS), &dwBytesNeeded)) {
             printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
             goto EXIT_ERROR;
         }
@@ -132,10 +115,8 @@ start_service(void)
         printf("Service start pending...\n");
     }
 
-    if (!QueryServiceStatusEx(hService,
-                              SC_STATUS_PROCESS_INFO,
-                              (LPBYTE)&ssStatus,
-                              sizeof(SERVICE_STATUS_PROCESS),
+    if (!QueryServiceStatusEx(hService, SC_STATUS_PROCESS_INFO,
+                              (LPBYTE)&ssStatus, sizeof(SERVICE_STATUS_PROCESS),
                               &dwBytesNeeded)) {
         printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
         goto EXIT_ERROR;
@@ -153,11 +134,9 @@ start_service(void)
 
         Sleep(dwWaitTime);
 
-        if (!QueryServiceStatusEx(hService,
-                                  SC_STATUS_PROCESS_INFO,
-                                  (LPBYTE)&ssStatus,
-                                  sizeof(SERVICE_STATUS_PROCESS),
-                                  &dwBytesNeeded)) {
+        if (!QueryServiceStatusEx(
+                hService, SC_STATUS_PROCESS_INFO, (LPBYTE)&ssStatus,
+                sizeof(SERVICE_STATUS_PROCESS), &dwBytesNeeded)) {
             printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
             goto EXIT_ERROR;
         }
@@ -192,9 +171,7 @@ EXIT_ERROR:
     return 1;
 };
 
-int
-stop_service(void)
-{
+int stop_service(void) {
     SERVICE_STATUS_PROCESS ssStatus;
     DWORD dwOldCheckPoint;
     DWORD dwStartTickCount;
@@ -210,20 +187,17 @@ stop_service(void)
         return 1;
     }
 
-    hService = OpenService(hSCManager,
-                           SERVICE_NAME,
+    hService = OpenService(hSCManager, SERVICE_NAME,
                            SERVICE_STOP | SERVICE_QUERY_STATUS |
-                             SERVICE_ENUMERATE_DEPENDENTS);
+                               SERVICE_ENUMERATE_DEPENDENTS);
     if (hService == NULL) {
         printf("OpenService failed (%lu)\n", GetLastError());
         CloseServiceHandle(hSCManager);
         return 1;
     }
 
-    if (!QueryServiceStatusEx(hService,
-                              SC_STATUS_PROCESS_INFO,
-                              (LPBYTE)&ssStatus,
-                              sizeof(SERVICE_STATUS_PROCESS),
+    if (!QueryServiceStatusEx(hService, SC_STATUS_PROCESS_INFO,
+                              (LPBYTE)&ssStatus, sizeof(SERVICE_STATUS_PROCESS),
                               &dwBytesNeeded)) {
         printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
         goto EXIT_ERROR;
@@ -248,11 +222,9 @@ stop_service(void)
 
         Sleep(dwWaitTime);
 
-        if (!QueryServiceStatusEx(hService,
-                                  SC_STATUS_PROCESS_INFO,
-                                  (LPBYTE)&ssStatus,
-                                  sizeof(SERVICE_STATUS_PROCESS),
-                                  &dwBytesNeeded)) {
+        if (!QueryServiceStatusEx(
+                hService, SC_STATUS_PROCESS_INFO, (LPBYTE)&ssStatus,
+                sizeof(SERVICE_STATUS_PROCESS), &dwBytesNeeded)) {
             printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
             goto EXIT_ERROR;
         }
@@ -273,8 +245,8 @@ stop_service(void)
         }
     }
 
-    if (!ControlService(
-          hService, SERVICE_CONTROL_STOP, (LPSERVICE_STATUS)&ssStatus)) {
+    if (!ControlService(hService, SERVICE_CONTROL_STOP,
+                        (LPSERVICE_STATUS)&ssStatus)) {
         printf("ControlService failed (%lu)\n", GetLastError());
         goto EXIT_ERROR;
     } else {
@@ -293,11 +265,9 @@ stop_service(void)
 
         Sleep(dwWaitTime);
 
-        if (!QueryServiceStatusEx(hService,
-                                  SC_STATUS_PROCESS_INFO,
-                                  (LPBYTE)&ssStatus,
-                                  sizeof(SERVICE_STATUS_PROCESS),
-                                  &dwBytesNeeded)) {
+        if (!QueryServiceStatusEx(
+                hService, SC_STATUS_PROCESS_INFO, (LPBYTE)&ssStatus,
+                sizeof(SERVICE_STATUS_PROCESS), &dwBytesNeeded)) {
             printf("QueryServiceStatusEx failed (%lu)\n", GetLastError());
             goto EXIT_ERROR;
         }
@@ -328,9 +298,7 @@ EXIT_ERROR:
     return 1;
 };
 
-int
-delete_service(void)
-{
+int delete_service(void) {
     SC_HANDLE hSCManager;
     SC_HANDLE hService;
     TCHAR szPath[MAX_PATH];
@@ -365,12 +333,9 @@ delete_service(void)
     return success;
 };
 
-int
-main(int argc, char* argv[])
-{
+int main(int argc, char *argv[]) {
     SERVICE_TABLE_ENTRY ServiceTable[] = {
-        { SERVICE_NAME, (LPSERVICE_MAIN_FUNCTION)ServiceMain }, { NULL, NULL }
-    };
+        {SERVICE_NAME, (LPSERVICE_MAIN_FUNCTION)ServiceMain}, {NULL, NULL}};
 
     if (argc < 2) {
         if (StartServiceCtrlDispatcher(ServiceTable) == FALSE) {
