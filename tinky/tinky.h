@@ -8,6 +8,7 @@
 #include <winsvc.h>
 
 #define SERVICE_NAME "tinky"
+#define LOGGER_NAME "winkey.exe"
 
 int install_service(void);
 int start_service(void);

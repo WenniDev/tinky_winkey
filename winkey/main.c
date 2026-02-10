@@ -1,16 +1,19 @@
 #include "winkey.h"
+#include <locale.h>
 
 int main(void) {
-    HHOOK hhkLowLevelKybd =
-        SetWindowsHookEx(WH_KEYBOARD_LL, KeyboardLLProc, 0, 0);
+    setlocale(LC_ALL, "");
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+
+    install_keyboard_hook();
 
     MSG msg;
-    while (!GetMessage(&msg, NULL, 0, 0)) {
+    while (GetMessage(&msg, NULL, 0, 0) > 0) {
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
 
-    UnhookWindowsHookEx(hhkLowLevelKybd);
-
+    uninstall_keyboard_hook();
     return (0);
 }

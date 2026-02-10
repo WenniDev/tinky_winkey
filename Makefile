@@ -7,13 +7,22 @@ WINKEY_BUILD_DIR = $(BUILD_DIR)\winkey
 
 TINKY = svc.exe
 TINKY_SRC_DIR = tinky
-TINKY_SRCS = $(TINKY_SRC_DIR)\main.c $(TINKY_SRC_DIR)\service.c $(TINKY_SRC_DIR)\control.c
-TINKY_OBJS = $(TINKY_BUILD_DIR)\main.obj $(TINKY_BUILD_DIR)\service.obj $(TINKY_BUILD_DIR)\control.obj
+TINKY_SRCS =	$(TINKY_SRC_DIR)\main.c		\
+				$(TINKY_SRC_DIR)\service.c	\
+				$(TINKY_SRC_DIR)\control.c
+
+TINKY_OBJS = $(TINKY_SRCS:.c=.obj)
+TINKY_OBJS = $(TINKY_OBJS:tinky\=build\tinky\\)
 
 WINKEY = winkey.exe
 WINKEY_SRC_DIR = winkey
-WINKEY_SRCS = $(WINKEY_SRC_DIR)\main.c
-WINKEY_OBJS = $(WINKEY_BUILD_DIR)\main.obj
+WINKEY_SRCS =	$(WINKEY_SRC_DIR)\main.c			\
+				$(WINKEY_SRC_DIR)\keyboard_hook.c	\
+				$(WINKEY_SRC_DIR)\key_name.c		\
+				$(WINKEY_SRC_DIR)\log_file.c
+
+WINKEY_OBJS = $(WINKEY_SRCS:.c=.obj)
+WINKEY_OBJS = $(WINKEY_OBJS:winkey\=build\winkey\\)
 
 all: $(BUILD_DIR) $(TINKY) $(WINKEY)
 
@@ -45,10 +54,4 @@ clean:
 
 re: clean all
 
-help:
-	@echo Tinkey Winkey Build:
-	@echo   all     - Build both projects (default)
-	@echo   winkey  - Build only winkey.exe
-	@echo   clean   - Remove build artifacts
-	@echo   re      - Clean and rebuild
-	@echo   help    - Show this help message
+.PHONY: all clean re
